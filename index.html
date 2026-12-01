@@ -2,580 +2,320 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GameWeb</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameWeb</title>
 
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-:root {
-    --purple: #a78bfa;
-    --light-purple: #c4b5fd;
-    --background: #10091e;
-    --panel: rgba(27, 16, 48, 0.88);
-    --border: rgba(196, 181, 253, 0.2);
-    --text: #f5f3ff;
-    --muted: #aaa0c5;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-body {
-    min-height: 100vh;
-    font-family: Arial, sans-serif;
-    color: var(--text);
-    background-color: var(--background);
-    background-image:
-        radial-gradient(circle, rgba(216, 180, 254, 0.7) 1px, transparent 1.5px),
-        radial-gradient(circle, rgba(255, 255, 255, 0.5) 1px, transparent 1.5px),
-        radial-gradient(ellipse at 50% 30%, #462078 0%, transparent 55%),
-        radial-gradient(ellipse at 10% 80%, #29144c 0%, transparent 45%),
-        radial-gradient(ellipse at 90% 80%, #32134e 0%, transparent 45%);
-    background-size:
-        35px 35px,
-        73px 73px,
-        100% 100%,
-        100% 100%,
-        100% 100%;
-    background-attachment: fixed;
-}
+        html {
+            scroll-behavior: smooth;
+        }
 
-/* TOP NAVIGATION */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: white;
+            background:
+                radial-gradient(circle at 15% 20%, #6735a8 0, transparent 25%),
+                radial-gradient(circle at 85% 70%, #38146f 0, transparent 30%),
+                #090414;
+            min-height: 100vh;
+        }
 
-header {
-    height: 76px;
-    background: rgba(12, 8, 22, 0.94);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 5%;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    backdrop-filter: blur(16px);
-}
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            background-image: radial-gradient(#ffffff 1px, transparent 1px);
+            background-size: 35px 35px;
+            opacity: 0.2;
+        }
 
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none;
-    color: white;
-    font-size: 22px;
-    font-weight: bold;
-    letter-spacing: 0.5px;
-}
+        header {
+            min-height: 75px;
+            padding: 15px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: rgba(10, 5, 25, 0.88);
+            border-bottom: 1px solid #49306e;
+        }
 
-.logo {
-    width: 43px;
-    height: 43px;
-    background: #050505;
-    border: 1px solid #51436a;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: bold;
+        }
 
-.logo svg {
-    width: 27px;
-    height: 27px;
-    fill: white;
-}
+        .logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #050505;
+            border: 2px solid white;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
 
-nav {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
+        nav {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
 
-nav a {
-    text-decoration: none;
-    color: #d4cbe7;
-    padding: 11px 15px;
-    border-radius: 7px;
-    font-size: 14px;
-    transition: 0.2s;
-}
+        nav a {
+            color: #e5d8ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
 
-nav a:hover,
-nav a.active {
-    background: rgba(167, 139, 250, 0.15);
-    color: white;
-}
+        nav a:hover {
+            color: #bd8cff;
+        }
 
-nav a.active {
-    border-bottom: 2px solid var(--purple);
-    border-radius: 7px 7px 3px 3px;
-}
+        main {
+            width: min(1100px, 90%);
+            margin: auto;
+        }
 
-/* MAIN CONTENT */
+        .hero {
+            min-height: 570px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 70px 15px;
+        }
 
-main {
-    max-width: 1250px;
-    margin: auto;
-    padding: 55px 30px;
-}
+        .hero h1 {
+            font-size: clamp(40px, 7vw, 70px);
+            margin: 0 0 15px;
+            text-shadow: 0 0 25px #a45aff;
+        }
 
-.welcome {
-    text-align: center;
-    padding: 65px 15px 45px;
-}
+        .hero p {
+            color: #d8c6f7;
+            font-size: 21px;
+            letter-spacing: 4px;
+            margin: 0 0 35px;
+        }
 
-.welcome h1 {
-    font-size: clamp(36px, 6vw, 65px);
-    letter-spacing: -2px;
-    margin-bottom: 13px;
-    text-shadow: 0 0 35px rgba(167, 139, 250, 0.5);
-}
+        .hero-decoration {
+            font-size: clamp(35px, 6vw, 65px);
+            margin-bottom: 35px;
+            letter-spacing: 12px;
+        }
 
-.welcome p {
-    color: #d0c0ee;
-    font-size: 15px;
-    letter-spacing: 5px;
-    text-transform: uppercase;
-}
+        .main-link {
+            display: inline-block;
+            background: #8d42df;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
 
-/* REPOSITORY INTERFACE */
+        .main-link:hover {
+            background: #a85aff;
+            transform: translateY(-2px);
+        }
 
-.repository {
-    border: 1px solid var(--border);
-    background: var(--panel);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 15px 60px rgba(0, 0, 0, 0.3);
-}
+        .community {
+            min-height: 500px;
+            padding: 65px 0 90px;
+            scroll-margin-top: 25px;
+        }
 
-.repo-header {
-    padding: 20px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-}
+        .community h2 {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
 
-.repo-title {
-    font-size: 16px;
-    font-weight: bold;
-}
+        .community-intro {
+            color: #c7b4e6;
+            margin-bottom: 30px;
+        }
 
-.repo-title span {
-    color: var(--purple);
-}
+        .account-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+        }
 
-.repo-description {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 6px;
-}
+        .account-card {
+            background: rgba(28, 15, 48, 0.9);
+            border: 1px solid #63418e;
+            border-radius: 10px;
+            padding: 20px;
+        }
 
-.repo-status {
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    color: #d8ccf3;
-    padding: 6px 12px;
-    font-size: 11px;
-    white-space: nowrap;
-}
+        .account-card strong {
+            display: block;
+            font-size: 18px;
+            overflow-wrap: anywhere;
+        }
 
-.file-list {
-    padding: 0 24px;
-}
+        .account-card span {
+            display: block;
+            margin-top: 8px;
+            color: #bda9d8;
+            font-size: 13px;
+        }
 
-.file-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 65px;
-    border-bottom: 1px solid rgba(196, 181, 253, 0.11);
-    text-decoration: none;
-    color: white;
-    transition: 0.2s;
-    padding: 10px 5px;
-}
+        .notice {
+            color: #d4c4ed;
+            padding: 18px;
+            background: rgba(28, 15, 48, 0.8);
+            border: 1px solid #63418e;
+            border-radius: 8px;
+        }
 
-.file-row:last-child {
-    border-bottom: none;
-}
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #9e8ab9;
+            border-top: 1px solid #49306e;
+        }
 
-.file-row:hover {
-    background: rgba(167, 139, 250, 0.1);
-    padding-left: 15px;
-}
+        @media (max-width: 600px) {
+            header {
+                justify-content: center;
+            }
 
-.file-left {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
+            nav {
+                justify-content: center;
+                gap: 16px;
+            }
 
-.file-icon {
-    width: 37px;
-    height: 37px;
-    border-radius: 8px;
-    background: rgba(167, 139, 250, 0.13);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--light-purple);
-    font-size: 18px;
-}
-
-.file-name {
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.file-description {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 4px;
-}
-
-.file-arrow {
-    color: #9182b3;
-    font-size: 18px;
-}
-
-/* GALAXY DECORATIONS */
-
-.gallery-heading {
-    margin: 60px 0 20px;
-    font-size: 18px;
-}
-
-.gallery-heading span {
-    color: var(--purple);
-}
-
-.gallery {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-}
-
-.art-card {
-    min-height: 175px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: linear-gradient(145deg,
-        rgba(105, 57, 157, 0.45),
-        rgba(24, 14, 42, 0.95));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 13px;
-    transition: 0.25s;
-    overflow: hidden;
-}
-
-.art-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--purple);
-    box-shadow: 0 8px 30px rgba(139, 92, 246, 0.2);
-}
-
-.art-emoji {
-    font-size: 56px;
-    filter: drop-shadow(0 0 15px rgba(196, 181, 253, 0.35));
-}
-
-.art-card p {
-    font-size: 12px;
-    color: #ded4f4;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
-/* FOOTER */
-
-footer {
-    text-align: center;
-    padding: 35px 15px;
-    color: #8f81aa;
-    font-size: 12px;
-    border-top: 1px solid var(--border);
-    margin-top: 65px;
-}
-
-/* NOTIFICATION */
-
-.notification {
-    position: fixed;
-    bottom: 25px;
-    left: 50%;
-    transform: translate(-50%, 100px);
-    opacity: 0;
-    background: #211537;
-    border: 1px solid var(--purple);
-    color: white;
-    padding: 13px 22px;
-    border-radius: 8px;
-    transition: 0.3s;
-    z-index: 20;
-    font-size: 13px;
-}
-
-.notification.show {
-    transform: translate(-50%, 0);
-    opacity: 1;
-}
-
-/* MOBILE */
-
-@media (max-width: 750px) {
-    header {
-        height: auto;
-        min-height: 76px;
-        padding: 15px 4%;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    nav {
-        width: 100%;
-        overflow-x: auto;
-        padding-bottom: 5px;
-    }
-
-    nav a {
-        padding: 10px;
-        white-space: nowrap;
-    }
-
-    main {
-        padding: 25px 15px;
-    }
-
-    .welcome {
-        padding: 55px 5px 35px;
-    }
-
-    .welcome p {
-        font-size: 11px;
-        letter-spacing: 3px;
-    }
-
-    .repo-header {
-        padding: 18px 15px;
-    }
-
-    .file-list {
-        padding: 0 12px;
-    }
-
-    .gallery {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .art-card {
-        min-height: 145px;
-    }
-}
-
-@media (max-width: 380px) {
-    .repo-status {
-        display: none;
-    }
-}
-</style>
+            .hero {
+                min-height: 480px;
+            }
+        }
+    </style>
 </head>
 
 <body>
+    <header>
+        <a class="brand" href="#home">
+            <span class="logo">🎮</span>
+            <span>GameWeb</span>
+        </a>
 
-<header>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#community">Community</a>
+            <a href="dev.html">Dev</a>
+            <a href="#explore">Explore</a>
+        </nav>
+    </header>
 
-    <a href="index.html" class="brand">
-        <div class="logo">
-            <!-- WHITE GAME CONTROLLER LOGO -->
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 7h10c2.2 0 3.5 1.2 4.1 3.2l1.1 4.2c.5 2-1.5 3.4-3.1 2.2l-3-2.2H7.9l-3 2.2c-1.6 1.2-3.6-.2-3.1-2.2l1.1-4.2C3.5 8.2 4.8 7 7 7Zm.5 2.5v2h-2v1.5h2v2h1.5v-2h2v-1.5h-2v-2H7.5Zm9 1.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2.5 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>
-            </svg>
-        </div>
-        GameWeb
-    </a>
+    <main>
+        <section class="hero" id="home">
+            <div class="hero-decoration">🎮 🕹️ 💻</div>
+            <h1>Welcome To GameWeb</h1>
+            <p>Create, Share, Explore</p>
+            <a class="main-link" href="dev.html">Start Creating</a>
+        </section>
 
-    <nav>
-        <a href="#" class="active" data-page="Coding">Coding</a>
-        <a href="#" data-page="Games">Games</a>
-        <a href="#" data-page="Community">Community
-        <a href="dev.html">Dev</a>
-        <a href="#" data-page="Explore">Explore</a>
-    </nav>
+        <section class="community" id="community">
+            <h2>GameWeb Community</h2>
+            <p class="community-intro">
+                Meet the players and creators who are part of GameWeb.
+            </p>
 
-</header>
-
-<main>
-
-    <!-- WELCOME SECTION -->
-
-    <section class="welcome">
-        <h1>Welcome To GameWeb</h1>
-        <p>Create, Share, Explore</p>
-    </section>
-
-    <!-- REPOSITORY MENU -->
-
-    <section class="repository">
-
-        <div class="repo-header">
-
-            <div>
-                <div class="repo-title">
-                    GameWeb <span>/</span> Home
-                </div>
-
-                <div class="repo-description">
-                    Your starting point in the world of GameWeb.
-                </div>
+            <div id="accountList" class="account-list">
+                <p class="notice">Loading GameWeb accounts...</p>
             </div>
+        </section>
 
-            <div class="repo-status">
-                Public Repository
-            </div>
+        <section class="community" id="explore">
+            <h2>Explore</h2>
+            <p class="community-intro">
+                Discover games made by the GameWeb community.
+            </p>
+            <p class="notice">The game directory is coming soon.</p>
+        </section>
+    </main>
 
-        </div>
+    <footer>
+        GameWeb — Create, Share, Explore.
+    </footer>
 
-        <div class="file-list">
+    <script>
+        const SUPABASE_URL = "https://xcbpvffybokhpqeqredb.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_q89PAVQq1k1cB2fbz8Z2Fg_fcqBpMfQ";
 
-            <a href="#" class="file-row" data-page="Coding">
-                <div class="file-left">
-                    <div class="file-icon">⌨</div>
-                    <div>
-                        <div class="file-name">Coding</div>
-                        <div class="file-description">
-                            Create games with GameWeb's programming tools.
-                        </div>
-                    </div>
-                </div>
-                <span class="file-arrow">›</span>
-            </a>
+        const gameweb = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
 
-            <a href="#" class="file-row" data-page="Games">
-                <div class="file-left">
-                    <div class="file-icon">🎮</div>
-                    <div>
-                        <div class="file-name">Games</div>
-                        <div class="file-description">
-                            Discover and play games made by the community.
-                        </div>
-                    </div>
-                </div>
-                <span class="file-arrow">›</span>
-            </a>
+        const accountList = document.getElementById("accountList");
 
-            <a href="#" class="file-row" data-page="Community">
-                <div class="file-left">
-                    <div class="file-icon">👥</div>
-                    <div>
-                        <div class="file-name">Community</div>
-                        <div class="file-description">
-                            Meet creators and share your projects.
-                        </div>
-                    </div>
-                </div>
-                <span class="file-arrow">›</span>
-            <a href="dev.html" class="file-row"></a>
-                <div class="file-left">
-                    <div class="file-icon">⚙</div>
-                    <div>
-                        <div class="file-name">Dev</div>
-                        <div class="file-description">
-                            Access the GameWeb development environment.
-                        </div>
-                    </div>
-                </div>
-                <span class="file-arrow">›</span>
-            </a>
+        async function loadCommunity() {
+            const { data, error } = await gameweb
+                .from("profiles")
+                .select("username, created_at")
+                .order("created_at", { ascending: false });
 
-            <a href="#" class="file-row" data-page="Explore">
-                <div class="file-left">
-                    <div class="file-icon">🌌</div>
-                    <div>
-                        <div class="file-name">Explore</div>
-                        <div class="file-description">
-                            Explore everything GameWeb has to offer.
-                        </div>
-                    </div>
-                </div>
-                <span class="file-arrow">›</span>
-            </a>
+            if (error) {
+                accountList.innerHTML = "";
+                const message = document.createElement("p");
+                message.className = "notice";
+                message.textContent =
+                    "We couldn't load the accounts. Check your Supabase permissions and connection.";
+                accountList.appendChild(message);
+                console.error("Community error:", error);
+                return;
+            }
 
-        </div>
+            accountList.innerHTML = "";
 
-    </section>
+            if (!data || data.length === 0) {
+                const message = document.createElement("p");
+                message.className = "notice";
+                message.textContent =
+                    "No accounts yet. Be the first to join GameWeb!";
+                accountList.appendChild(message);
+                return;
+            }
 
-    <!-- GAMING DECORATIONS -->
+            data.forEach(account => {
+                const card = document.createElement("article");
+                card.className = "account-card";
 
-    <h2 class="gallery-heading">
-        The <span>GameWeb</span> Universe
-    </h2>
+                const username = document.createElement("strong");
+                username.textContent = account.username;
 
-    <section class="gallery">
+                const joined = document.createElement("span");
+                const date = new Date(account.created_at);
+                joined.textContent = "Joined " + date.toLocaleDateString();
 
-        <div class="art-card">
-            <div class="art-emoji">🕹️</div>
-            <p>Arcade Machines</p>
-        </div>
+                card.appendChild(username);
+                card.appendChild(joined);
+                accountList.appendChild(card);
+            });
+        }
 
-        <div class="art-card">
-            <div class="art-emoji">🎮</div>
-            <p>Controllers</p>
-        </div>
-
-        <div class="art-card">
-            <div class="art-emoji">📱</div>
-            <p>Mobile Gaming</p>
-        </div>
-
-        <div class="art-card">
-            <div class="art-emoji">💻</div>
-            <p>PC Gaming</p>
-        </div>
-
-    </section>
-
-</main>
-
-<footer>
-    GameWeb &copy; 2026. Create. Share. Explore.
-</footer>
-
-<div class="notification" id="notification">
-    This section is coming soon!
-</div>
-
-<script>
-const pageLinks = document.querySelectorAll("[data-page]");
-const notification = document.getElementById("notification");
-
-let notificationTimeout;
-
-pageLinks.forEach(link => {
-    link.addEventListener("click", function(event) {
-        event.preventDefault();
-
-        const page = this.dataset.page;
-
-        notification.textContent =
-            page + " is coming soon!";
-
-        notification.classList.add("show");
-
-        clearTimeout(notificationTimeout);
-
-        notificationTimeout = setTimeout(() => {
-            notification.classList.remove("show");
-        }, 2500);
-    });
-});
-</script>
-
+        loadCommunity();
+    </script>
 </body>
 </html>
